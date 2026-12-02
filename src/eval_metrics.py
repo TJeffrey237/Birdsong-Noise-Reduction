@@ -2,45 +2,85 @@ import numpy as np
 from skimage.metrics import structural_similarity as ssim
 from audio_io import compute_stft
 from audio_io import load_standard_audio
+import matplotlib.pyplot as plt
 
-def SSIM(audio1, audio2):
+def SSIM(spec1, spec2):
     """
     SSIM measures the similarity between two images by structural characteristics,
     instead of pixel-by-pixel differences.
 
-    Audio files will be translated into the Time/Frequency domain using an STFT to
-    create the image to test.
+    Assumes that spectograms 2D time/frequency have already been created
+    with the compute_stft function.
 
     Args:
-        audio1 (np.ndarray): First audio signal to compare.
-        audio2 (np.ndarray): Second audio signal to compare.
+        spec1 (np.ndarray): First time/frequency spectogram to compare.
+        spec2 (np.ndarray): Second time/frequency spectogram to compare.
     """
 
-    # Defensive input logic
+    # Enforce same shape inputs
+    if spec1.shape != spec2.shape:
+        raise ValueError(
+            f"Spectrogram dimensions do not match: "
+            f"{spec1.shape} vs {spec2.shape}"
+        )
 
-    # Convert to time/frequency domain using STFT
-    _, spec1, _ = compute_stft(audio1)
-    _, spec2, _ = compute_stft(audio2)
-
-    print(spec1)
-    print(spec2)
+    # Enforce time/frequency dimensionality
+    if spec1.ndim != 2:
+        raise ValueError("SSIM expects two-dimensional spectrograms.")
 
     # Compute similarity by structural similarity index (SSIM)
-    similarity = ssim(spec1, spec2, data_range=spec1.max() - spec1.min())
+    similarity, similarity_map = ssim(spec1, spec2, data_range=1.0, full=True)
 
-    return similarity
+    return similarity, similarity_map
+
+def write_similarity_plot(similarity_map, write_to_path=None, show=True):
+    """
+    Function to create a plot for the similarity between two spectrograms.
+
+    Args:
+        similarity_map (np.ndarray): The similarity map for two spectrograms.
+        write_to (str, optional): Path to write a plot to, leave as None for no write logic.
+        show (Bool, optional): Flag for displa
+    """
+    import os
+
+    similarity, similarity_map = SSIM(spec1, spec2)
+
+
+    fig, axes = plt.subplots(1, 1, figsize=(5, 5))
+
+    # SSIM values range from -1 to 1 (or 0 to 1 for similar images)
+    im = axes.imshow(similarity_map, cmap="viridis", vmin=0, vmax=1)
+    axes.set_title(f"SSIM Map (Mean: {similarity:.4f})")
+    axes.axis("off")
+
+    fig.colorbar(im, ax=axes, fraction=0.046, pad=0.04)
+    plt.tight_layout()
+
+    if write_to_path is not None:
+        directory = os.path.dirname(write_to_path)
+
+        if directory:
+            os.makedirs(directory, exist_ok=True)
+
+        fig.savefig(write_to_path, bbox_inches="tight")
+
+    if show:
+        plt.show()
+
+    plt.close(fig)
 
 if __name__ == "__main__":
 
-    # Test on same audio file to ensure SSIM returns 1
-    audio1_path = 'data/raw/xeno_canto/Song_Sparrow/XC1021071 - Song Sparrow - Melospiza melodia.wav'
-    audio2_path = 'data/raw/xeno_canto/Song_Sparrow/XC1021071 - Song Sparrow - Melospiza melodia.wav'
+    # Path to original recorded noisy audio
+    audio1_path = 'data/raw/xeno_canto/Song_Sparrow/XC1090712 - Song Sparrow - Melospiza melodia.mp3'
+    # Path to audio denoised with spectral gating
+    audio2_path = 'outputs/Song_Sparrow/XC1090712 - Song Sparrow - Melospiza melodia_spectral_gate.wav'
 
-    audio1, _ = load_standard_audio(audio1_path)
+    audio1, sr = load_standard_audio(audio1_path)
     audio2, _ = load_standard_audio(audio2_path)
 
-    print(audio1)
-    print(audio2)
+    _, spec1, _ = compute_stft(audio1)
+    _, spec2, _ = compute_stft(audio2)
 
-    similarity = SSIM(audio1, audio2)
-    print(similarity)
+    similarity, similarity_map = SSIM(spec1, spec2)

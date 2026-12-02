@@ -33,7 +33,7 @@ def SSIM(spec1, spec2):
 
     return similarity, similarity_map
 
-def write_similarity_plot(similarity_map, write_to_path=None, show=True):
+def similarity_plot(similarity_map, write_to_path=None, show=True):
     """
     Function to create a plot for the similarity between two spectrograms.
 

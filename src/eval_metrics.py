@@ -44,9 +44,6 @@ def similarity_plot(similarity_map, write_to_path=None, show=True):
     """
     import os
 
-    similarity, similarity_map = SSIM(spec1, spec2)
-
-
     fig, axes = plt.subplots(1, 1, figsize=(5, 5))
 
     # SSIM values range from -1 to 1 (or 0 to 1 for similar images)
@@ -70,17 +67,41 @@ def similarity_plot(similarity_map, write_to_path=None, show=True):
 
     plt.close(fig)
 
+def apply_noise(img):
+    """
+    Take in a time/frequency image and return a copy with noise.
+    """
+    noise = np.ones_like(img) * 0.2 * (img.max() - img.min())   # change range to be 1 ?
+    rng = np.random.default_rng()
+    noise[rng.random(size=noise.shape) > 0.5] *= -1
+
+    return noise
+
 if __name__ == "__main__":
 
     # Path to original recorded noisy audio
-    audio1_path = 'data/raw/xeno_canto/Song_Sparrow/XC1090712 - Song Sparrow - Melospiza melodia.mp3'
+    track_path = 'data/raw/xeno_canto/Song_Sparrow/XC1197888 - Song Sparrow - Melospiza melodia.wav'
     # Path to audio denoised with spectral gating
-    audio2_path = 'outputs/Song_Sparrow/XC1090712 - Song Sparrow - Melospiza melodia_spectral_gate.wav'
+    # audio2_path = 'outputs/Song_Sparrow/XC1197888 - Song Sparrow - Melospiza melodia.wav'
 
-    audio1, sr = load_standard_audio(audio1_path)
-    audio2, _ = load_standard_audio(audio2_path)
+    audio, sr = load_standard_audio(track_path)
+    noisy_audio = apply_noise(audio)
+    from wavelet_threshold import epanechnikov_shrink
+    wavelet_shrink_audio = epanechnikov_shrink(audio)
 
-    _, spec1, _ = compute_stft(audio1)
-    _, spec2, _ = compute_stft(audio2)
+    _, initial_spec, _ = compute_stft(audio)
+    _, noisy_spec, _ = compute_stft(noisy_audio)
+    _, wavelet_spec, _ = compute_stft(wavelet_shrink_audio)
 
-    similarity, similarity_map = SSIM(spec1, spec2)
+    similarity, similarity_map = SSIM(initial_spec, wavelet_spec)
+    similarity_plot(similarity_map, write_to_path='./added_noise')
+
+    # audio1, sr = load_standard_audio(audio1_path)
+    # audio2, _ = load_standard_audio(audio2_path)
+
+    # _, spec1, _ = compute_stft(audio1)
+    # _, spec2, _ = compute_stft(audio2)
+
+    # similarity, similarity_map = SSIM(spec1, spec2)
+
+    # similarity_plot(similarity_map, write_to_path='./clean')

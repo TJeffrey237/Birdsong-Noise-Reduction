@@ -67,41 +67,18 @@ def similarity_plot(similarity_map, write_to_path=None, show=True):
 
     plt.close(fig)
 
-def apply_noise(img):
+def apply_gaussian_noise(img, sigma=0.1):
     """
-    Take in a time/frequency image and return a copy with noise.
+    Add Gaussian noise to a time/frequency image.
+    Gaussian is used because structuerd noise is common in bird audio.
+
+    Args:
+        img: Input spectrogram.
+        sigma: Noise standard deviation, relative to image range.
     """
-    noise = np.ones_like(img) * 0.2 * (img.max() - img.min())   # change range to be 1 ?
     rng = np.random.default_rng()
-    noise[rng.random(size=noise.shape) > 0.5] *= -1
 
-    return noise
+    noise_std = sigma * (img.max() - img.min())
+    noise = rng.normal(0, noise_std, size=img.shape)
 
-if __name__ == "__main__":
-
-    # Path to original recorded noisy audio
-    track_path = 'data/raw/xeno_canto/Song_Sparrow/XC1197888 - Song Sparrow - Melospiza melodia.wav'
-    # Path to audio denoised with spectral gating
-    # audio2_path = 'outputs/Song_Sparrow/XC1197888 - Song Sparrow - Melospiza melodia.wav'
-
-    audio, sr = load_standard_audio(track_path)
-    noisy_audio = apply_noise(audio)
-    from wavelet_threshold import epanechnikov_shrink
-    wavelet_shrink_audio = epanechnikov_shrink(audio)
-
-    _, initial_spec, _ = compute_stft(audio)
-    _, noisy_spec, _ = compute_stft(noisy_audio)
-    _, wavelet_spec, _ = compute_stft(wavelet_shrink_audio)
-
-    similarity, similarity_map = SSIM(initial_spec, wavelet_spec)
-    similarity_plot(similarity_map, write_to_path='./added_noise')
-
-    # audio1, sr = load_standard_audio(audio1_path)
-    # audio2, _ = load_standard_audio(audio2_path)
-
-    # _, spec1, _ = compute_stft(audio1)
-    # _, spec2, _ = compute_stft(audio2)
-
-    # similarity, similarity_map = SSIM(spec1, spec2)
-
-    # similarity_plot(similarity_map, write_to_path='./clean')
+    return img + noise

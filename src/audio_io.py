@@ -9,17 +9,14 @@ def load_standard_audio(file_path: str, target_sr: int = 32000):
     return y, sr
 
 # Does STFT and returns normalized magnitude and phase.
-def compute_stft(y: np.ndarray, n_fft: int = 2048, hop_length: int = 512):
+def compute_stft(y: np.ndarray, n_fft: int = 2048, hop_length: int = 512, top_db: float = 80.0):
     D = librosa.stft(y, n_fft = n_fft, hop_length = hop_length)
     raw_mag = np.abs(D)
     phase = np.angle(D)
 
-    db = librosa.amplitude_to_db(raw_mag, ref = np.max)
-
-    # Normalize magnitude to [0, 1]
-    db_min = db.min()
-    db_max = db.max()
-    mag_norm = (db - db_min) / (db_max - db_min + 1e-8)
+    # top_db is the max decibel range for normalization.
+    db = librosa.amplitude_to_db(raw_mag, ref = np.max, top_db = top_db)
+    mag_norm = np.clip((db + top_db) / top_db, 0.0, 1.0)
 
     return raw_mag, mag_norm, phase
 

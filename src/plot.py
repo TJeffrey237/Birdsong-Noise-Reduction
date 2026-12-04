@@ -1,4 +1,5 @@
 import matplotlib.pyplot as plt
+import math
 
 def compare_spectrograms(spectrograms, titles):
     """
@@ -11,13 +12,15 @@ def compare_spectrograms(spectrograms, titles):
     if len(spectrograms) != len(titles):
         raise ValueError("Spectrograms and titles must have equal lengths.")
 
+    rows = math.ceil(len(spectrograms) / 2)
     fig, axes = plt.subplots(
-        2, 2,
+        rows, 2,
         figsize=(14, 9),
         constrained_layout=True
     )
 
-    for ax, spec, title in zip(axes.flat, spectrograms, titles):
+    axes = axes.flat if hasattr(axes, "flat") else iter([axes])
+    for ax, spec, title in zip(axes, spectrograms, titles):
         img = ax.imshow(
             spec,
             origin='lower',
@@ -28,6 +31,9 @@ def compare_spectrograms(spectrograms, titles):
         ax.set_xlabel("Time frames")
         ax.set_ylabel("Frequency bins")
         fig.colorbar(img, ax=ax)
+
+    for ax in axes:
+        ax.axis("off")
 
     plt.show()
 
@@ -45,14 +51,16 @@ def compare_similarity(similarity_maps, similarities, titles):
     ):
         raise ValueError("All input lists must have equal lengths.")
 
+    rows = math.ceil(len(similarity_maps) / 2)
     fig, axes = plt.subplots(
-        2, 2,
+        rows, 2,
         figsize=(14, 9),
         constrained_layout=True
     )
 
+    axes_flat = axes.flat if hasattr(axes, "flat") else iter([axes])
     for ax, sim_map, similarity, title in zip(
-        axes.flat, similarity_maps, similarities, titles
+        axes_flat, similarity_maps, similarities, titles
     ):
         img = ax.imshow(
             sim_map,
@@ -68,5 +76,8 @@ def compare_similarity(similarity_maps, similarities, titles):
         ax.set_ylabel("Frequency bins")
 
         fig.colorbar(img, ax=ax)
+
+    for ax in axes_flat:
+        ax.axis("off")
 
     plt.show()

@@ -71,7 +71,7 @@ def train(
 
 if __name__ == "__main__":
     train(
-        epochs = 30,
+        epochs = 50,
         batch_size = 32,
         lr = 1e-3,
         soundscape_dir = "data/raw/birdclef_soundscapes",

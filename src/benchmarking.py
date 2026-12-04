@@ -26,10 +26,12 @@ def main():
     spectral_gate_denoised_audio = spectral_gate(noisy_audio, sr)
     wavelet_shrinkage_denoised_audio = epanechnikov_shrink(noisy_audio)
 
+    # Get 2D time/frequency spectrograms using STFT
     _, raw_spec, _ = compute_stft(audio)
     _, spectral_gate_spec, _ = compute_stft(spectral_gate_denoised_audio)
     _, wavelet_shrinkage_spec, _ = compute_stft(wavelet_shrinkage_denoised_audio)
 
+    # Compute similarity
     basis_similarity, basis_similarity_map = SSIM(raw_spec, raw_spec)
     spectral_gate_similarity, spectral_gate_similarity_map = SSIM(raw_spec, spectral_gate_spec)
     wavelet_shrinkage_similarity, wavelet_shrinkage_similarity_map = SSIM(raw_spec, wavelet_shrinkage_spec)

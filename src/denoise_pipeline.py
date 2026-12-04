@@ -36,34 +36,43 @@ def denoise_audio(
         bias=bias,
     )
     y_clean = result.audio
-    mag_norm = result.normalized_magnitude
     soft_mask = result.soft_mask
 
-    clean_mag_db = librosa.amplitude_to_db(result.cleaned_magnitude, ref = np.max)
-    clean_mag_vis = (clean_mag_db - clean_mag_db.min()) / (clean_mag_db.max() - clean_mag_db.min() + 1e-8)
-
-    # save the denoised .wav file
+    # Save the denoised .wav file
     sf.write(OUTPUT_AUDIO_PATH, y_clean, sr)
     print(f"Saved output audio file to: {OUTPUT_AUDIO_PATH}")
 
-    # save and export the plot
-    fig, axs = plt.subplots(3, 1, figsize=(12, 9), sharex=True, sharey=True)
+    # Use a single shared peak reference so 0 dB means the exact same energy in both panels
+    shared_ref = float(np.max(result.raw_magnitude))
+    raw_mag_db = librosa.amplitude_to_db(result.raw_magnitude, ref=shared_ref, top_db=80.0)
+    clean_mag_db = librosa.amplitude_to_db(result.cleaned_magnitude, ref=shared_ref, top_db=80.0)
 
-    axs[0].imshow(mag_norm, origin="lower", aspect="auto", cmap="magma")
+    # Save and export the 3-panel plot
+    fig, axs = plt.subplots(3, 1, figsize=(13, 9), sharex=True, sharey=True)
+
+    im0 = axs[0].imshow(raw_mag_db, origin="lower", aspect="auto", cmap="magma", vmin=-80, vmax=0)
     axs[0].set_title("1. Raw Noisy Spectrogram")
+    fig.colorbar(im0, ax=axs[0], format="%+2.0f dB", pad=0.015).set_label("Energy (dBFS)")
 
-    axs[1].imshow(soft_mask, origin="lower", aspect="auto", cmap="viridis")
+    im1 = axs[1].imshow(soft_mask, origin="lower", aspect="auto", cmap="viridis", vmin=0.0, vmax=1.0)
     axs[1].set_title("2. Computed 2D Soft Transmission Mask [0.0, 1.0]")
+    fig.colorbar(im1, ax=axs[1], format="%.2f", pad=0.015).set_label("Transmission Gain")
 
-    axs[2].imshow(clean_mag_vis, origin="lower", aspect="auto", cmap="magma")
+    im2 = axs[2].imshow(clean_mag_db, origin="lower", aspect="auto", cmap="magma", vmin=-80, vmax=0)
     axs[2].set_title("3. Denoised Magnitude Spectrogram (Cleaned)")
+    fig.colorbar(im2, ax=axs[2], format="%+2.0f dB", pad=0.015).set_label("Energy (dBFS)")
 
+    # Label Y-axis in kHz (for sr=32000, n_fft=2048 -> 15.625 Hz/bin)
+    khz_ticks = [0, 4000, 8000, 12000, 16000]
+    bin_ticks = [f / (32000 / 2048) for f in khz_ticks]
     for ax in axs:
-        ax.set_ylabel("Frequency Bins")
-    axs[2].set_xlabel("Time Frames")
+        ax.set_yticks(bin_ticks)
+        ax.set_yticklabels(["0", "4", "8", "12", "16"])
+        ax.set_ylabel("Frequency (kHz)")
 
+    axs[2].set_xlabel("Time Frames")
     plt.tight_layout()
-    plt.savefig(OUTPUT_PLOT_PATH, dpi=200)
+    plt.savefig(OUTPUT_PLOT_PATH, dpi=200, bbox_inches="tight")
     plt.close()
     print(f"Comparison spectrogram plot saved to: {OUTPUT_PLOT_PATH}")
 

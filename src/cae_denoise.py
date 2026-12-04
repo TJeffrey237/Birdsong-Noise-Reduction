@@ -14,6 +14,7 @@ class DenoiseResult:
     normalized_magnitude: np.ndarray
     soft_mask: np.ndarray
     cleaned_magnitude: np.ndarray
+    raw_magnitude: np.ndarray
 
 
 def _window_starts(length: int, patch_size: int, step: int) -> List[int]:
@@ -96,6 +97,7 @@ def denoise_waveform(
 
     return DenoiseResult(
         audio=denoised_audio[:len(audio)],
+        raw_magnitude=raw_magnitude,
         normalized_magnitude=normalized_magnitude,
         soft_mask=soft_mask,
         cleaned_magnitude=cleaned_magnitude,

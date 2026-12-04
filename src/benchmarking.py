@@ -112,11 +112,14 @@ def denoise_with_cae(
         hop_length=hop_length,
     ).audio
 
-def main():
-    input_path = 'data/raw/xeno_canto/Song_Sparrow/XC1197888 - Song Sparrow - Melospiza melodia.wav'
-
+def main(
+    input_path: str = (
+        "data/raw/xeno_canto/Song_Sparrow/"
+        "XC1197888 - Song Sparrow - Melospiza melodia.wav"
+    ),
+):
     if not Path(input_path).is_file():
-        raise FileNotFoundError("Input file does not exist.")
+        raise FileNotFoundError(f"Input file does not exist: {input_path}")
 
     checkpoint_path = "checkpoints/noise_model.pt"
 

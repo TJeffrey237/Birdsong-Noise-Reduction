@@ -4,9 +4,9 @@ An unsupervised audio enhancement pipeline that isolates wild avian vocalization
 
 ## Overview
 1. **Time-Frequency Decomposition:** Resamples field audio to 32 kHz mono and extracts normalized STFT magnitude spectrograms while caching original phase angles.
-2. **Ambient Manifold Modeling:** Trains a 2D Convolutional Autoencoder (CAE) exclusively on unannotated background noise patches (`128 × 128`).
-3. **Residual Soft Masking:** Uses reconstruction errors ($R = \max(0, |S_{\text{noisy}}| - \hat{S}_{\text{noise}})$) where bird syllables fail reconstruction to derive a continuous Sigmoid gain mask ($M \in [0, 1]$).
-4. **Waveform Synthesis:** Multiplies the original magnitude spectrogram by $M$ and recombines it with the untouched phase via Inverse STFT (ISTFT) to export clean `.wav` audio.
+2. **Training:** Trains a 2D Convolutional Autoencoder (CAE) exclusively on unannotated background noise patches (`128 × 128`).
+3. **Residual Soft Masking:** Uses reconstruction errors where bird syllables fail reconstruction to derive a continuous Sigmoid gain mask.
+4. **Waveform Synthesis:** Multiplies the original magnitude spectrogram and recombines it with the untouched phase via Inverse STFT (ISTFT) to export clean `.wav` audio.
 
 ## Repository Structure
 ```text
@@ -15,7 +15,7 @@ Root/
 │   ├── raw/
 │   │   ├── birdclef_soundscapes/   # Continuous PAM .ogg files for noise patch extraction
 │   │   ├── xeno_canto/             # Focal species .mp3 test recordings (4 species subfolders)
-│   └── └── train_soundscape_labels.csv
+│   └── └── train_soundscape_labels.csv # available file for noise patch extraction (not currently used)
 ├── src/
 │   ├── audio_io.py                 # 32 kHz resampling, STFT/ISTFT transforms, phase caching
 │   ├── dataset.py                  # PyTorch Dataset loader for ambient noise patches

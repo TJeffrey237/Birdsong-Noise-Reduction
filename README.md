@@ -32,6 +32,8 @@ Root/
 
 ## Setup & Installation
 1. Install PyTorch (with CUDA support if using an NVIDIA GPU) from [pytorch.org](https://pytorch.org/).
+2. For training, use the birdCLEF soundscapes [birdCLEF](https://www.kaggle.com/c/birdclef-2021/), place it inside the `birdclef_soundscapes` folder.
+3. Download sample vocalizations to use from the xeno-canto [Xeno-Canto](https://xeno-canto.org/) archive.
 
 ## Usage
 Use `src/denoise_pipeline.py` as the unified entry point for training, inference, and benchmarking:

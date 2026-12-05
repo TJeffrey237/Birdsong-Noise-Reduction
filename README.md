@@ -1,6 +1,8 @@
 # Unsupervised Bioacoustic Denoising via 2D Convolutional Autoencoder
 
-An unsupervised audio enhancement pipeline that isolates wild avian vocalizations from non-stationary environmental noise (wind, rain, mechanical rumble) without requiring paired clean ground-truth audio.
+An unsupervised audio enhancement pipeline that isolates wild avian vocalizations from non-stationary environmental noise (wind, rain, mechanical rumble) without requiring paired clean ground-truth audio.\
+\
+Project Website: [Web Link](https://tjeffrey237.github.io/BirdsongNoiseReductionWebsite/)
 
 ## Overview
 1. **Time-Frequency Decomposition:** Resamples field audio to 32 kHz mono and extracts normalized STFT magnitude spectrograms while caching original phase angles.

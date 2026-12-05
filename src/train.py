@@ -6,8 +6,11 @@ from tqdm import tqdm
 from model_cae import SpectrogramCAE
 from dataset import create_noise_dataloader
 
+DEFAULT_EPOCHS = 35
+
+
 def train(
-    epochs: int = 35,
+    epochs: int = DEFAULT_EPOCHS,
     batch_size: int = 32,
     lr: float = 1e-3,
     soundscape_dir: str = "data/raw/birdclef_soundscapes",
@@ -19,7 +22,6 @@ def train(
     if device.type == "cuda":
         print(f"Device Name: {torch.cuda.get_device_name(0)}")
 
-    os.makedirs(checkpoint_dir, exist_ok=True)
     checkpoint_path = os.path.join(checkpoint_dir, model_name)
 
     print("Loading the noise training patches...")
@@ -71,7 +73,7 @@ def train(
 
 if __name__ == "__main__":
     train(
-        epochs = 30,
+        epochs = 50,
         batch_size = 32,
         lr = 1e-3,
         soundscape_dir = "data/raw/birdclef_soundscapes",

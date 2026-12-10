@@ -5,13 +5,13 @@ An unsupervised audio enhancement pipeline that isolates wild avian vocalization
 **Project Website:** [Birdsong Noise Reduction](https://tjeffrey237.github.io/BirdsongNoiseReductionWebsite/)
 
 ## Authors
-* **Tyler Jeffrey** — Signal Processing, DSP Baselines & Acoustic Evaluation
-* **Bryce Panza** — 2D Convolutional Autoencoder, Soft Masking & Downstream Validation
+* **Tyler Jeffrey**: Signal Processing, 2D CAE, Soft Masking
+* **Bryce Panza**: DSP & Wavelet Baselines & Acoustic Evaluation, Plotting
 
 ## Overview
 1. **Time-Frequency Decomposition:** Resamples field audio to 32 kHz mono and extracts normalized STFT magnitude spectrograms ($N_{\text{FFT}}=2048$, hop $=512$) while caching original phase angles.
 2. **Noise Manifold Training:** Trains a 2D Convolutional Autoencoder (CAE) exclusively on unannotated background noise patches (`128 × 128`).
-3. **Residual Soft Masking:** Uses reconstruction errors—where structured bird syllables fail reconstruction—to derive a continuous Sigmoid gain mask ($M \in [0, 1]$).
+3. **Residual Soft Masking:** Uses reconstruction errors, where structured bird syllables fail reconstruction—to derive a continuous Sigmoid gain mask ($M \in [0, 1]$).
 4. **Waveform Synthesis:** Multiplies the original magnitude spectrogram by the soft mask and recombines it with the untouched phase via Inverse STFT (ISTFT) to export clean `.wav` audio.
 
 ## Repository Structure

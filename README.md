@@ -33,9 +33,20 @@ Root/
 ```
 
 ## Setup & Installation
+<<<<<<< Updated upstream
 1. Install PyTorch (with CUDA support if using an NVIDIA GPU) from [pytorch.org](https://pytorch.org/).
 2. For training, use the birdCLEF soundscapes [birdCLEF](https://www.kaggle.com/c/birdclef-2021/), place it inside the `birdclef_soundscapes` folder.
 3. Download sample vocalizations to use from the xeno-canto [Xeno-Canto](https://xeno-canto.org/) archive.
+=======
+
+1. **Install PyTorch:** Install `torch` with the appropriate CPU or CUDA build from [pytorch.org](https://pytorch.org/).
+2. **Install Remaining Dependencies:** Run the following command to install the remaining project dependencies:
+   ```bash
+   pip install numpy pandas librosa soundfile noisereduce PyWavelets scikit-image matplotlib tqdm
+   ```
+3. **Training Soundscapes:** Download soundscapes from [BirdCLEF](https://www.kaggle.com/c/birdclef-2021/) and place the `.ogg` audio files inside `data/raw/birdclef_soundscapes/`.
+4. **Evaluation Recordings:** Download focal avian vocalizations from [Xeno-Canto](https://xeno-canto.org/) and organize them into species subfolders inside `data/raw/xeno_canto/`. For this project, we used 61 recordings (16 Song Sparrow, 15 Great Horned Owl, 15 American Robin, and 15 Black Capped Chickadee). 
+>>>>>>> Stashed changes
 
 ## Usage
 Use `src/denoise_pipeline.py` as the unified entry point for training, inference, and benchmarking:
